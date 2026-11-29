@@ -1,0 +1,180 @@
+{
+  "rule_version": "drink_bottle_f27134d3_detached_plane_v1",
+  "asset_sha256": "ef552c4a6de43bd8435efe70a59b08a18286293e394267b6c112683013fe7e0e",
+  "signature_source": "actual live USD Mesh.points + face topology; ComputeRelativeTransform to target root, no scene edits",
+  "exclude_relative_paths": [
+    "SM_04_obj616_0/SM_04_obj616_0"
+  ],
+  "meshes": [
+    {
+      "relative_path": "SM_00_obj594_0/SM_00_obj594_0",
+      "point_count": 828,
+      "points_sha256_f32_le": "824e7803249ce7971f396fd0eceeb6a29dd859c49c0f4396071c558fada54170",
+      "counts_sha256_i32_le": "cdbd5614afd1953c5081e4b458997279b85090e4f117f9919ec207e95274eec1",
+      "indices_sha256_i32_le": "e84b0c18394f02f8f9abde814f069077287063df00d8e3a60f88d39eecabee11",
+      "relative_to_root": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "reset_xform_stack": false
+    },
+    {
+      "relative_path": "SM_01_obj593_0/SM_01_obj593_0",
+      "point_count": 924,
+      "points_sha256_f32_le": "ab3ae3a255d41c741a86168f0abd41842df590324b2090fd084d6ac24caf2b8f",
+      "counts_sha256_i32_le": "2c66d3c31f63ec8427407aef08b6a0529893db11ca4672cf24e0d444f7b0da42",
+      "indices_sha256_i32_le": "6b957c4e5220040d26364759f91457d9b9528317fab8980765d079681ea06c89",
+      "relative_to_root": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "reset_xform_stack": false
+    },
+    {
+      "relative_path": "SM_02_obj592_0/SM_02_obj592_0",
+      "point_count": 2352,
+      "points_sha256_f32_le": "e408292405357824ecbf8f5d1a9406defb457498e31dcfa501e7cdb4819166c2",
+      "counts_sha256_i32_le": "c1497332c4a1267f6996a7e39062e08bc4025cd8b7db7887a4d427b6b563469f",
+      "indices_sha256_i32_le": "c3e8baf63d6bff8a9638db3101cc70b3d2bfecff25ae48ea927b749fcc265534",
+      "relative_to_root": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "reset_xform_stack": false
+    },
+    {
+      "relative_path": "SM_03_obj591_0/SM_03_obj591_0",
+      "point_count": 78,
+      "points_sha256_f32_le": "ae612d81b8b29e4a74b69951f6135e8eef14b6a820257faed33fcde60434d49f",
+      "counts_sha256_i32_le": "55e52921b2d4fa05e4677c8305d836452053b2bf7c2f7b9944f421044a55a1c2",
+      "indices_sha256_i32_le": "1ac67e2a4e99bdcb7c75f22c2538cf87d89f03d07af4a4560f0332c2a234ca53",
+      "relative_to_root": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "reset_xform_stack": false
+    },
+    {
+      "relative_path": "SM_04_obj616_0/SM_04_obj616_0",
+      "point_count": 27,
+      "points_sha256_f32_le": "0388d7baab1c4eccf3e676a21f2fd248093618e8a43fc532a60a2dc8fae007b1",
+      "counts_sha256_i32_le": "b32f009f7973f938100204fe56afa12dfba02a9af708e5f4c2773986198fdc69",
+      "indices_sha256_i32_le": "6cefb3794e0cb2eb18cad9866333272b4dcd3d5d7e31a0199530f052386f92a3",
+      "relative_to_root": [
+        [
+          1,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "reset_xform_stack": false
+    }
+  ]
+}

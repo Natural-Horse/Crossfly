@@ -1,0 +1,44 @@
+--- a/curobo/_src/robot/types/self_collision_params.py
++++ b/curobo/_src/robot/types/self_collision_params.py
+@@ -83,28 +83,19 @@
+ 
+         coll_cpu = sphere_pair_distances.cpu()
+         num_spheres = coll_cpu.shape[0]
+-        collision_pairs = torch.zeros((num_spheres * num_spheres, 2), dtype=torch.int16)
+-        collision_pairs_idx = 0
+-        skip_count = 0
+-        all_val = 0
+-        # count number of self collisions:
+-        for i in range(num_spheres):
+-            if torch.max(coll_cpu[i]) == -torch.inf:
+-                log_debug("skip" + str(i))
+-                continue
+-            for j in range(i + 1, num_spheres):
+-                if coll_cpu[i, j] != -torch.inf:
+-                    ix = collision_pairs_idx
+-                    collision_pairs[ix, 0] = i
+-                    collision_pairs[ix, 1] = j
+-                    collision_pairs_idx += 1
+-                else:
+-                    skip_count += 1
+-                all_val += 1
+-
+-        collision_pairs = (
+-            collision_pairs[:collision_pairs_idx, :].contiguous().clone().to(device=device)
+-        )
++        # nonzero preserves the original lexicographic (i, j) pair order.
++        # Keep the original upper-triangle predicate and skipped-row counts.
++        active_rows = torch.max(coll_cpu, dim=1).values != -torch.inf
++        pair_mask = torch.triu(coll_cpu != -torch.inf, diagonal=1)
++        pair_mask &= active_rows[:, None]
++        pair_indices = torch.nonzero(pair_mask, as_tuple=False)
++        if pair_indices.numel() and torch.max(pair_indices) > torch.iinfo(torch.int16).max:
++            raise RuntimeError("Self collision sphere index exceeds int16 storage")
++        collision_pairs = pair_indices.to(dtype=torch.int16, device=device).contiguous()
++        all_val = int(((num_spheres - 1 - torch.arange(num_spheres)) * active_rows).sum().item())
++        skip_count = all_val - collision_pairs.shape[0]
++        for i in torch.nonzero(~active_rows, as_tuple=False).flatten().tolist():
++            log_debug("skip" + str(i))
+         num_self_collisions = collision_pairs.shape[0]
+         max_threads_per_block = 512
+         log_debug("Self Collision skipped %: " + str(100 * float(skip_count) / all_val))

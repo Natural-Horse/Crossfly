@@ -1,0 +1,35 @@
+--- a/curobo/_src/rollout/cost_manager/cost_manager_robot.py
++++ b/curobo/_src/rollout/cost_manager/cost_manager_robot.py
+@@ -9,6 +9,7 @@
+ from __future__ import annotations
+ 
+ # Standard Library
++from dataclasses import replace
+ from typing import TYPE_CHECKING, Any, Dict, List, Optional
+ 
+ import torch
+@@ -148,12 +149,19 @@
+         # Self-collision
+         self_collision_kin_config = robot_model.get_self_collision_config()
+         if config.self_collision_cfg is not None and self_collision_kin_config is not None:
+-            config.self_collision_cfg.self_collision_kin_config = self_collision_kin_config
+-            if transition_model.interpolation_steps > 1:
+-                config.self_collision_cfg.weight = (
++            # Each manager owns its normalized cost configuration. Optimizer and
++            # metrics rollouts share the caller's config; mutating it here would
++            # divide the same weight again for every rollout instance.
++            self_collision_cfg = replace(
++                config.self_collision_cfg,
++                self_collision_kin_config=self_collision_kin_config,
++                weight=(
+                     config.self_collision_cfg.weight / transition_model.interpolation_steps
+-                )
+-            self_collision_cost = SelfCollisionCost(config.self_collision_cfg)
++                    if transition_model.interpolation_steps > 1
++                    else config.self_collision_cfg.weight
++                ),
++            )
++            self_collision_cost = SelfCollisionCost(self_collision_cfg)
+             if robot_model.total_spheres == 0:
+                 self_collision_cost.disable_cost()
+             self.register_cost("self_collision", self_collision_cost)

@@ -1,0 +1,430 @@
+{
+  "schema_version": "benchmark.eval.task_selection.v1",
+  "tasks": [
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_02",
+      "task_id": "group_0001",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_02__traj_000054"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_02",
+      "task_id": "group_0007",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_02__traj_000287"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0000",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000001",
+        "yinluyuan_delete_float_liangzhu_03__traj_000005"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0001",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000039",
+        "yinluyuan_delete_float_liangzhu_03__traj_000055"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0002",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000063",
+        "yinluyuan_delete_float_liangzhu_03__traj_000084"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0004",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000146"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0005",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000168",
+        "yinluyuan_delete_float_liangzhu_03__traj_000175"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0006",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000185",
+        "yinluyuan_delete_float_liangzhu_03__traj_000208"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0008",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000243"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_03",
+      "task_id": "group_0009",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_03__traj_000284"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_04",
+      "task_id": "group_0000",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_04__traj_000007",
+        "yinluyuan_delete_float_liangzhu_04__traj_000029"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_04",
+      "task_id": "group_0001",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_04__traj_000067",
+        "yinluyuan_delete_float_liangzhu_04__traj_000071"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_04",
+      "task_id": "group_0002",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_04__traj_000092"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_04",
+      "task_id": "group_0003",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_04__traj_000140"
+      ]
+    },
+    {
+      "scene": "yinluyuan_delete_float",
+      "bundle": "yinluyuan_delete_float_liangzhu_04",
+      "task_id": "group_0004",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yinluyuan_delete_float_liangzhu_04__traj_000160",
+        "yinluyuan_delete_float_liangzhu_04__traj_000168"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0000",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000017",
+        "yingzhouyuan_delete_float_mtr_02__traj_000030"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0002",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000109"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0005",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000234"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0006",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000241",
+        "yingzhouyuan_delete_float_mtr_02__traj_000277"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0008",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000323"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_02",
+      "task_id": "group_0010",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_02__traj_000404"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0001",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000053",
+        "yingzhouyuan_delete_float_mtr_03__traj_000055"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0003",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000121",
+        "yingzhouyuan_delete_float_mtr_03__traj_000144"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0007",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000299"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0008",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000323",
+        "yingzhouyuan_delete_float_mtr_03__traj_000354"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0009",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000365",
+        "yingzhouyuan_delete_float_mtr_03__traj_000368"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0014",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000573",
+        "yingzhouyuan_delete_float_mtr_03__traj_000589"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0018",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000731"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0019",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000769"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0021",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000867"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0022",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000887"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0023",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000920"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0024",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_000969"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_mtr_03",
+      "task_id": "group_0025",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_mtr_03__traj_001006",
+        "yingzhouyuan_delete_float_mtr_03__traj_001012"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_xyx_01",
+      "task_id": "group_0000",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_xyx_01__traj_000007"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_xyx_01",
+      "task_id": "group_0001",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_xyx_01__traj_000063"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_xyx_01",
+      "task_id": "group_0003",
+      "n_traj": 1,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_xyx_01__traj_000137"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_xyx_01",
+      "task_id": "group_0005",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_xyx_01__traj_000210",
+        "yingzhouyuan_delete_float_xyx_01__traj_000236"
+      ]
+    },
+    {
+      "scene": "yingzhouyuan_delete_float",
+      "bundle": "yingzhouyuan_delete_float_xyx_01",
+      "task_id": "group_0006",
+      "n_traj": 2,
+      "trajectory_ids": [
+        "yingzhouyuan_delete_float_xyx_01__traj_000254",
+        "yingzhouyuan_delete_float_xyx_01__traj_000258"
+      ]
+    },
+    {
+      "scene": "zju_marxism",
+      "bundle": "zju_marxism_mtr2_01",
+      "task_id": "group_0002",
+      "n_traj": 3,
+      "trajectory_ids": [
+        "zju_marxism_mtr2_01__traj_000090",
+        "zju_marxism_mtr2_01__traj_000094",
+        "zju_marxism_mtr2_01__traj_000095"
+      ]
+    },
+    {
+      "scene": "zju_marxism",
+      "bundle": "zju_marxism_mtr2_02",
+      "task_id": "group_0003",
+      "n_traj": 3,
+      "trajectory_ids": [
+        "zju_marxism_mtr2_02__traj_000127",
+        "zju_marxism_mtr2_02__traj_000148",
+        "zju_marxism_mtr2_02__traj_000153"
+      ]
+    },
+    {
+      "scene": "zju_marxism",
+      "bundle": "zju_marxism_mtr2_02",
+      "task_id": "group_0005",
+      "n_traj": 3,
+      "trajectory_ids": [
+        "zju_marxism_mtr2_02__traj_000211",
+        "zju_marxism_mtr2_02__traj_000216",
+        "zju_marxism_mtr2_02__traj_000225"
+      ]
+    },
+    {
+      "scene": "zju_marxism",
+      "bundle": "zju_marxism_mtr2_02",
+      "task_id": "group_0006",
+      "n_traj": 4,
+      "trajectory_ids": [
+        "zju_marxism_mtr2_02__traj_000240",
+        "zju_marxism_mtr2_02__traj_000241",
+        "zju_marxism_mtr2_02__traj_000243",
+        "zju_marxism_mtr2_02__traj_000259"
+      ]
+    },
+    {
+      "scene": "zju_marxism",
+      "bundle": "zju_marxism_mtr2_02",
+      "task_id": "group_0008",
+      "n_traj": 3,
+      "trajectory_ids": [
+        "zju_marxism_mtr2_02__traj_000323",
+        "zju_marxism_mtr2_02__traj_000331",
+        "zju_marxism_mtr2_02__traj_000358"
+      ]
+    }
+  ]
+}

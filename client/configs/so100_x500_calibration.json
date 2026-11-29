@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "target_frame": "base_link",
+  "units": "m",
+  "matrix_convention": "column_vector",
+  "T_base_training_body": [
+    [
+      -1.0,
+      -1.2246467991473532e-16,
+      -9.860761315262648e-32,
+      -0.18849999994039535
+    ],
+    [
+      1.2246467991473532e-16,
+      -1.0,
+      3.3003647190652454e-32,
+      0.008100000210106366
+    ],
+    [
+      4.930380657631324e-32,
+      -5.081436361562344e-33,
+      1.0,
+      0.044766699858009816
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_training_body_camera_usd": [
+    [
+      9.957992501029599e-17,
+      -4.995998548467856e-16,
+      -1.0,
+      0.051500000059604645
+    ],
+    [
+      -1.0,
+      2.2204437993190474e-16,
+      -1.5509107624155381e-16,
+      -0.003399999789893627
+    ],
+    [
+      2.7755575615628914e-16,
+      0.9999989867210388,
+      -4.440892098500626e-16,
+      -0.004766699858009815
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_camera_usd": [
+    [
+      2.2884754904439333e-17,
+      4.995998548467855e-16,
+      1.0,
+      -0.24
+    ],
+    [
+      1.0,
+      -2.2204437993190482e-16,
+      3.2626396326818494e-17,
+      0.0115
+    ],
+    [
+      2.7755575615628914e-16,
+      0.9999989867210388,
+      -4.440892098500626e-16,
+      0.04
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "runtime_camera_rig_translate": [
+    -0.24,
+    0,
+    0.04
+  ],
+  "runtime_camera_rig_rotate_deg": [
+    0,
+    0,
+    180
+  ],
+  "source_frame": "training_uav_body",
+  "training_asset_paths": {
+    "body_path": "/Robot/imu_odom_link",
+    "camera_path": "/Robot/imu_odom_link/camera_link/CalibrationCamera/RSD455/Camera_OmniVision_OV9782_Color"
+  },
+  "runtime_asset_paths": {
+    "body_path": "/Robot/base_link/base_link",
+    "camera_path": "/Robot/base_link/base_link/CalibrationCamera/RSD455/Camera_OmniVision_OV9782_Color"
+  },
+  "source": "composed robot USD and identical RealSense asset; collection camera rig defaults 0/0",
+  "historical_capture_extrinsics_verified": false,
+  "historical_capture_note": "Original 4k recordings have no per-frame camera extrinsic provenance. This is the configured asset calibration, not a reconstructed capture-time measurement.",
+  "assets": {
+    "assets/x500_so100/usd/official_x500_so100_aerial_manipulator.usd": "62ff610ceffa802355134d71c8ec726cd51dcffd4eb619cbe9cada30bdcda51c",
+    "assets/sensors/Intel/RealSense/rsd455.usd": "0546588c4c33e54975ddb1ef5bb9924c75948e1f6da81e249ca844874f2ca0e1"
+  }
+}

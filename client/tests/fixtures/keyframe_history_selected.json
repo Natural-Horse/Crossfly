@@ -1,0 +1,188 @@
+[
+  {
+    "evaluation_id": "yingzhouyuan_delete_float_mtr_02__traj_000047",
+    "instruction": "Fly to the chest of drawers, and pick up the cola. Then turn to your back left, fly to the left side of the farther sofa, and place the cola on it.",
+    "waypoints": [
+      {
+        "position": [
+          -0.409088,
+          -1.966828,
+          0.377134
+        ],
+        "role": "start",
+        "yaw_rad": -1.0403034831979276
+      },
+      {
+        "position": [
+          -0.409088,
+          -1.966828,
+          0.377134
+        ],
+        "role": "turn",
+        "yaw_rad": -1.0403034600143943
+      },
+      {
+        "position": [
+          1.434706,
+          -3.804501,
+          0.834521
+        ],
+        "role": "move",
+        "yaw_rad": -0.7837354929388285
+      },
+      {
+        "position": [
+          1.434706,
+          -3.804501,
+          0.834521
+        ],
+        "role": "turn",
+        "yaw_rad": 1.5984523175640772
+      },
+      {
+        "position": [
+          1.222126,
+          -1.51966,
+          0.33485
+        ],
+        "role": "move",
+        "yaw_rad": 1.6635688319457569
+      }
+    ],
+    "grasp_position": [
+      1.682605,
+      -4.051577,
+      0.734521
+    ],
+    "recorded_segment_lengths": [
+      1,
+      68,
+      24,
+      46
+    ]
+  },
+  {
+    "evaluation_id": "yingzhouyuan_delete_float_mtr_03__traj_000536",
+    "instruction": "Fly forward to the wooden table, and pick up the tin can. Then turn to your back, fly out onto the balcony through the window, and place the tin can on the center of the balcony railing.",
+    "waypoints": [
+      {
+        "position": [
+          2.636163,
+          -1.99865,
+          4.291991
+        ],
+        "role": "start",
+        "yaw_rad": -1.3311992898636595
+      },
+      {
+        "position": [
+          2.636163,
+          -1.99865,
+          4.291991
+        ],
+        "role": "turn",
+        "yaw_rad": -1.331199241490282
+      },
+      {
+        "position": [
+          2.805119,
+          -3.129099,
+          4.262501
+        ],
+        "role": "move",
+        "yaw_rad": -1.42243607980569
+      },
+      {
+        "position": [
+          2.805119,
+          -3.129099,
+          4.262501
+        ],
+        "role": "turn",
+        "yaw_rad": 1.7338659044255547
+      },
+      {
+        "position": [
+          1.045032,
+          0.4225,
+          4.639723
+        ],
+        "role": "move",
+        "yaw_rad": 2.030898261423097
+      }
+    ],
+    "grasp_position": [
+      2.856854442019673,
+      -3.4752545536240316,
+      4.162500947898671
+    ],
+    "recorded_segment_lengths": [
+      1,
+      39,
+      26,
+      79
+    ]
+  },
+  {
+    "evaluation_id": "yinluyuan_delete_float_liangzhu_03__traj_000095",
+    "instruction": "Descend and get close to the wooden chair, then pick up the wine bottle. Then turn to your right, fly through the doorway and enter the livingroom, and place the wine bottle on the long desk",
+    "waypoints": [
+      {
+        "position": [
+          0.980651,
+          -4.806936,
+          -1.805342
+        ],
+        "role": "start",
+        "yaw_rad": 2.2397470998836644
+      },
+      {
+        "position": [
+          0.980651,
+          -4.806936,
+          -1.805342
+        ],
+        "role": "turn",
+        "yaw_rad": 2.23974707224932
+      },
+      {
+        "position": [
+          -0.027821,
+          -3.451132,
+          -2.463338
+        ],
+        "role": "move",
+        "yaw_rad": 2.2103294531682525
+      },
+      {
+        "position": [
+          -0.027821,
+          -3.451132,
+          -2.463338
+        ],
+        "role": "turn",
+        "yaw_rad": 0.7000850114218617
+      },
+      {
+        "position": [
+          1.857198,
+          -0.675891,
+          -2.130355
+        ],
+        "role": "move",
+        "yaw_rad": 0.9741482788842393
+      }
+    ],
+    "grasp_position": [
+      -0.23670862386469418,
+      -3.1703009787764675,
+      -2.6133380266573245
+    ],
+    "recorded_segment_lengths": [
+      1,
+      56,
+      31,
+      55
+    ]
+  }
+]
