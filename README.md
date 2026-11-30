@@ -1,6 +1,12 @@
 # CrossFly
 
-CrossFly is a benchmark for UAV navigation and aerial manipulation with SO100+X500.
+**Benchmarking Interaction-Oriented Aerial Mobility across Heterogeneous Environments**
+
+[Paper](https://arxiv.org/abs/2610.18381) | [PDF](https://arxiv.org/pdf/2610.18381)
+
+CrossFly benchmarks long-horizon, interaction-oriented aerial mobility across indoor, outdoor, and indoor–outdoor environments. It contains 15K trajectories across more than 20 reconstructed scenes and introduces **Interaction Readiness Rate (IRR)** to evaluate whether navigation brings an agent to a state suitable for downstream interaction.
+
+This repository provides the simulation and evaluation code, CrossFly-Agent policy serving, and a downstream aerial manipulation evaluation pipeline.
 
 ## Installation
 
@@ -206,6 +212,19 @@ Follow [fine-tuning with starVLA](docs/finetuning.md) to train a baseline in the
 - **No camera images:** check the ROS bridge logs, DDS configuration and camera asset references.
 - **Missing assets:** check the path inside the container with `docker exec CONTAINER test -f PATH`.
 - **cuRobo import errors:** follow [cuRobo setup](docs/curobo_setup.md); the planner uses the v2 API.
+
+## Citation
+
+If you use CrossFly in your research, please cite:
+
+```bibtex
+@article{duan2026crossfly,
+  title={Benchmarking Interaction-Oriented Aerial Mobility across Heterogeneous Environments},
+  author={Duan, Zhibo and Kong, Hanlin and Ma, Tianran and Wu, Yuze and Xu, Yuxuan and Hoi, Kenghou and Xie, Changheng and Zhou, Xin and Gao, Jianzhe and Gao, Fei and Wang, Wenguan},
+  journal={arXiv preprint arXiv:2610.18381},
+  year={2026}
+}
+```
 
 ## Acknowledgements
 
