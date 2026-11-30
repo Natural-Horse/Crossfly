@@ -1,10 +1,6 @@
 # CrossFly server
 
-This is the inference component of the single CrossFly repository. See the [root README](../README.md) for the complete deployment. Commands below run from `server/`.
-
-Inference-only **starVLA** framework and baseline servers for the CrossFly benchmark. QwenPI, QwenOFT, QwenFAST and vanilla QwenGR00T share model loading, RGB preprocessing, action decoding and websocket transport.
-
-This source release does not contain private spatial-memory method extensions. Dataset collection, training code, training configurations and DAgger are excluded.
+starVLA policy servers for QwenPI, QwenOFT, QwenFAST and QwenGR00T. Start with the [installation guide](../README.md#server). Commands below run from `server/`.
 
 ## Install
 
@@ -72,7 +68,7 @@ python scripts/query_baseline.py --uri ws://127.0.0.1:8111 \
 
 ## Shared manipulation services
 
-For a complete fresh GroundingPI environment, pinned source revision and weight layout, follow [grounding setup](../docs/grounding_setup.md).
+To install GroundingPI, follow [grounding setup](../docs/grounding_setup.md).
 
 GroundingPI is installed separately from https://github.com/groundingpi/GroundingPI in its own environment (bundled Transformers 5.7.0). Set `GROUNDINGPI_ROOT`, start its native inference server on port 8136 and run:
 
@@ -94,6 +90,10 @@ python -m crossfly_policies.correction.serve \
 ```
 
 Robot-specific cuRobo planning lives in CrossFly. Follow its README's cuRobo runtime section; the evaluator starts the ROS/mailbox bridge automatically.
+
+## Optional fine-tuning
+
+Follow [fine-tuning with upstream starVLA](../docs/finetuning.md) in a separate environment. The guide covers the standard training entrypoint, configuration choices and returning a compatible checkpoint to this evaluator.
 
 ## Distribution contents
 

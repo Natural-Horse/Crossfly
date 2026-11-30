@@ -1,24 +1,16 @@
 # CrossFly
 
-CrossFly navigation and aerial manipulation evaluation with **SO100+X500**. One repository contains the simulator client and the plain starVLA inference server. They run in **separate Python environments**, usually on different machines.
+CrossFly is a benchmark for UAV navigation and aerial manipulation with SO100+X500.
 
-| Directory | Runs on | Purpose |
-|---|---|---|
-| `client/` | Linux workstation with an RTX GPU | Isaac Sim, ROS transport, teleport navigation, SO100 manipulation, recording and metrics |
-| `server/` | CUDA inference server | QwenPI / QwenOFT / QwenFAST / vanilla QwenGR00T and grounding/correction services |
-| `deploy/` | Client host | Isaac container creation, ROS bridge build and Fast DDS configuration |
+## Installation
 
-Only evaluation and ordinary baseline inference are included. This release excludes data collection, annotation/generation tools, training, DAgger, AeroExec extensions and FlyGripper robot models/controllers. Scene/robot/evaluation assets and weights are installed separately; the source checkout does not contain a downloadable asset pack yet.
+Run the following commands from the repository root. Configure the simulator on the client machine and the model server on the inference machine.
 
-## 1. Client: simulator and host environment
+### Client
 
-### 1.1 Tested versions and GPU requirements
+#### 1. Install Docker and Isaac Sim
 
-The tested client uses Ubuntu 20.04 x86_64, ROS 1 Noetic, Python 3.10 and Isaac Sim **5.1.0** in Docker. Isaac publishes ROS 2 Jazzy messages; the separate bridge converts standard image/odometry messages to ROS 1. The host does **not** need a second ROS 2 installation, Isaac Lab, PX4, Gazebo or a flight PD policy. Prepared scene USDs are supplied as assets; no 3DGS training or scene-reconstruction pipeline is needed for evaluation. Navigation uses teleport.
-
-An RTX-capable NVIDIA GPU is required for rendering; the simulator test host has an RTX 3080 with 20 GiB. A6000 inference servers run the model separately. Check the [Isaac Sim 5.1 requirements](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/requirements.html) and its compatibility checker for your GPU/driver combination.
-
-For explicit fresh-host commands, see [Docker/GPU runtime setup](docs/system_setup.md). Install Docker Engine and NVIDIA Container Toolkit using the [official container installation guide](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/installation/install_container.html). Verify GPU access before configuring CrossFly:
+On Ubuntu 20.04, install [Docker and NVIDIA Container Toolkit](docs/system_setup.md), then pull Isaac Sim 5.1.0:
 
 ```bash
 nvidia-smi
@@ -26,11 +18,7 @@ docker run --rm --gpus all ubuntu:22.04 nvidia-smi
 docker pull nvcr.io/nvidia/isaac-sim:5.1.0
 ```
 
-Allow your user to run Docker, then log in again after changing group membership. The setup below runs headless and does not require X11 or a desktop viewer. By creating the container with `ACCEPT_EULA=Y`, you accept NVIDIA's image license.
-
-### 1.2 ROS Noetic and client Python
-
-On Ubuntu 20.04, install ROS Noetic following the [ROS installation instructions](https://wiki.ros.org/noetic/Installation/Ubuntu). Configure the ROS repository and install the required packages:
+#### 2. Install ROS and the client
 
 ```bash
 sudo apt-get update
@@ -46,10 +34,9 @@ sudo apt-get install -y ros-noetic-ros-base ros-noetic-sensor-msgs \
 source /opt/ros/noetic/setup.bash
 ```
 
-Use Python 3.10+ for CrossFly, even though Ubuntu 20.04's system Python is 3.8. For example, create a Python 3.10 Conda environment or use an installed Python 3.10 interpreter:
+Create the client environment with Python 3.10:
 
 ```bash
-# Run from the repository root; use the same root in later commands.
 python3.10 -m venv .venv-client
 source .venv-client/bin/activate
 python -m pip install -e ./client usd-core
@@ -58,11 +45,7 @@ python -c 'import rospy; from sensor_msgs.msg import Image; import benchmark_eva
 python -m unittest discover -s client/tests -v
 ```
 
-An optional `CROSSFLY_ROS_WS_SETUP` selects an additional message workspace; the released relative-navigation path uses standard ROS messages and needs no private collection workspace. For package mirrors, pass your index explicitly, e.g. `pip install --index-url https://pypi.tuna.tsinghua.edu.cn/simple -e ./client usd-core`.
-
-### 1.3 Build the ROS 2 ↔ ROS 1 bridge
-
-The runtime expects the public [Jazzy/Noetic bridge builder](https://github.com/TommyChangUMD/ros-jazzy-ros1-bridge-builder), including `/opt/ros/noetic`, `/opt/ros/jazzy` and `/ros-jazzy-ros1-bridge/install`. Build it once:
+#### 3. Build the ROS bridge
 
 ```bash
 CROSSFLY_BRIDGE_JOBS=4 bash deploy/build_ros_bridge.sh
@@ -71,11 +54,9 @@ docker run --rm crossfly-ros-bridge:jazzy-noetic bash -lc \
   'source /opt/ros/noetic/setup.bash && source /opt/ros/jazzy/setup.bash && source /ros-jazzy-ros1-bridge/install/local_setup.bash && ros2 run ros1_bridge dynamic_bridge --print-pairs'
 ```
 
-For an offline source cache, set `CROSSFLY_BRIDGE_SOURCE` to a complete upstream checkout including its `custom_msgs` submodule. The build accepts this directory without another clone. For the bridge core repository itself, `CROSSFLY_BRIDGE_CORE_SOURCE` can point to a cached `smith-doug/ros1_bridge` checkout on `action_bridge_humble`; it is copied into the build context instead of fetched during the Docker build. GPU images and source/package caches can be transferred from a connected machine.
+The evaluator starts ROS and the bridge automatically. The default configuration uses ROS domain 49 and master port 11341.
 
-`deploy/fastdds.xml` selects UDP transport for discovery across the two containers. The evaluator starts its own ROS master and bridge; do not start a second copy for the same episode. Keep `ROS_DOMAIN_ID`, `ROS_MASTER_URI` and the DDS profile consistent. The example uses domain 49 and ROS master port 11341.
-
-### 1.4 Create a clean Isaac Sim container
+#### 4. Create the Isaac Sim container
 
 ```bash
 export CROSSFLY_ISAACSIM_CONTAINER=isaac-sim-crossfly
@@ -84,17 +65,15 @@ docker exec "$CROSSFLY_ISAACSIM_CONTAINER" /isaac-sim/python.sh \
   -c 'import torch, numpy; print(torch.__version__, numpy.__version__)'
 ```
 
-The first Kit launch can take several minutes while shaders are compiled; subsequent runs reuse the mounted cache. The script creates a persistent container with GPU access, host networking, shared IPC, the repository mounted at `/workspace/CrossFly`, an explicit DDS profile and separate shader/log caches under `cache/`. It does not mount another source repository or start Kit. The evaluator enables `isaacsim.code_editor.vscode` and configures its localhost execution port explicitly at launch. `isaacsim.ros2.bridge` supplies Isaac's bundled Jazzy runtime.
-
-The host Python environment and Isaac's bundled Python are different environments. Install client packages on the host; do not install the inference package into Kit's Python. The clean container should be running before starting an episode:
+The repository is mounted at `/workspace/CrossFly`. The first launch takes longer while shaders compile; subsequent runs use the saved cache. To restart an existing container:
 
 ```bash
-docker start "$CROSSFLY_ISAACSIM_CONTAINER"  # for an existing stopped container
+docker start "$CROSSFLY_ISAACSIM_CONTAINER"
 ```
 
-### 1.5 Assets and local client configuration
+#### 5. Configure assets
 
-Install the external evaluation asset pack in `client/assets/`:
+Place the scene, robot and evaluation assets in `client/assets/`. Asset download links will be added separately.
 
 ```text
 client/assets/
@@ -105,11 +84,13 @@ client/assets/
   evaluation/SCENE/TRAJECTORY/trajectory.json
 ```
 
-Only the SO100+X500 body is supported. Prepared scenes must not embed a legacy drone or its camera/control graphs. The runtime creates the body and camera graphs. See [asset layout](client/assets/README.md) and [trajectory schema](client/docs/data_format.md).
+See [asset layout](client/assets/README.md) and [trajectory format](client/docs/data_format.md) for details.
 
 Copy `client/.env.example` to `client/.env`. Set host paths to the **client subdirectory** and container paths to `/workspace/CrossFly/client`:
 
 ```bash
+cp client/.env.example client/.env
+# Set the following paths in client/.env.
 export CROSSFLY_ROOT=/absolute/path/to/CrossFly/client
 export CROSSFLY_CONTAINER_ROOT=/workspace/CrossFly/client
 export CROSSFLY_ISAACSIM_CONTAINER=isaac-sim-crossfly
@@ -120,11 +101,11 @@ export BENCHMARK_FASTDDS_XML=${CROSSFLY_ROOT}/../deploy/fastdds.xml
 export BENCHMARK_ROS1_BRIDGE_IMAGE=crossfly-ros-bridge:jazzy-noetic
 ```
 
-Every reference inside `prepared_scene.usda` must resolve in the container. Host-only absolute symlinks are not mounts. Copy complete asset directories, including textures and material references. The RealSense USD references `../../../Materials/`; retain that directory under `client/assets/Materials/` rather than copying only `rsd455.usd`. Output/request files must stay beneath `CROSSFLY_ROOT` so host and simulator share the same files.
+Keep referenced textures and materials with their USD files. In particular, `rsd455.usd` requires `client/assets/Materials/`. Scene references must resolve inside the container, and results must be saved under `CROSSFLY_ROOT`.
 
-## 2. Server: plain starVLA inference
+### Server
 
-Use Python 3.11 on the inference machine, clone the **same repository**, and install only the server component:
+On the inference machine, create a Python 3.11 environment:
 
 ```bash
 python3.11 -m venv .venv-server
@@ -133,9 +114,9 @@ python -m pip install -e ./server
 python -m pip check
 ```
 
-The package pins PyTorch 2.6, torchvision 0.21, Transformers 4.57, Accelerate 1.5.2 and Diffusers 0.39. It does not require Isaac Sim or ROS. Model weights are external: [CrossFly weights](https://www.modelscope.cn/datasets/mikegoblin/crossweight).
+Download the checkpoint from [CrossFly weights](https://www.modelscope.cn/datasets/mikegoblin/crossweight) and its matching base VLM.
 
-For the tested QwenOFT example, use `qwen25_oft_easy20x20_padding_step3000`, `checkpoints/steps_3000_pytorch_model.pt`, `norm_stats_ego_subtask.json` and Qwen2.5-VL-3B-Instruct. Export its inference config and edit a local server YAML:
+The QwenOFT example below uses `qwen25_oft_easy20x20_padding_step3000/checkpoints/steps_3000_pytorch_model.pt`, `norm_stats_ego_subtask.json` and Qwen2.5-VL-3B-Instruct. Export the model config and set the paths in the server YAML:
 
 ```bash
 python server/scripts/export_inference_config.py \
@@ -146,7 +127,7 @@ CUDA_VISIBLE_DEVICES=0 python -m crossfly_policies.serve_crossfly_qwenoft \
   --server_yaml server/configs/oft.server.local.yaml --host 0.0.0.0 --port 8111
 ```
 
-The checkpoint must use `route_subtask` and `direct_l1`. The older `oft_continuous_subtask_input_only_step5000_20260925` is not compatible with this server example. See [server instructions](server/README.md) for QwenPI, QwenFAST, vanilla QwenGR00T and manipulation services.
+This QwenOFT example requires `route_subtask` and `direct_l1`. See [server setup](server/README.md) for QwenPI, QwenFAST and QwenGR00T.
 
 The client connects to `ws://SERVER_IP:8111`. Alternatively, keep the server bound to localhost and use SSH forwarding from the client:
 
@@ -154,7 +135,9 @@ The client connects to `ws://SERVER_IP:8111`. Alternatively, keep the server bou
 ssh -N -L 8111:127.0.0.1:8111 USER@SERVER
 ```
 
-## 3. Verify navigation first
+## Evaluation
+
+### Navigation
 
 On the client, with the model server ready:
 
@@ -172,13 +155,12 @@ python scripts/launch_relative_episode.py \
   --output "$CROSSFLY_ROOT/results/nav_001"
 ```
 
-Expected artifacts include `runtime/stage_status.json`, `client/server_metadata.json`, `client/action_*.npy`, RGB recordings and `relative_metrics.json`. An unsuccessful model trajectory still produces failure metrics. A normally scored episode returns exit code 0 even when the model task fails, so a campaign continues; startup, missing/incomplete results, recording and cleanup errors return nonzero. Infrastructure readiness alone is not task success.
+Results, action predictions and RGB recordings are saved to the output directory. See [evaluation workflow](docs/evaluation.md) for output files and scoring.
 
-## 4. Enable aerial manipulation
+### Aerial manipulation
 
-Keep the same simulator/client environment and SO100+X500 body. Start the separate GroundingPI and depth-residual correction services using [grounding/correction setup](docs/grounding_setup.md). GroundingPI uses its own upstream Transformers environment; do not mix it into the VLA environment. Native GroundingPI uses port 8136 and a 256-token generation budget, its adapter uses 8137, and correction uses 8138. Forward these endpoints to the client if needed.
-
-Install the independent **cuRobo v2** planner environment inside the simulator container, as detailed in [cuRobo setup](docs/curobo_setup.md). Set `X500_CUROBO_PYTHON` to its container-visible interpreter. The evaluator starts the ROS/mailbox service and executes the public worker itself. No HTTP planner is assumed unless `X500_CUROBO_URL` is explicitly set.
+1. Start [GroundingPI and the correction server](docs/grounding_setup.md).
+2. Install [cuRobo](docs/curobo_setup.md) in the simulator container and set `X500_CUROBO_PYTHON` in `client/.env`.
 
 From `client/`, change `--task nav` to `--task aerialmanip` and add:
 
@@ -189,29 +171,42 @@ From `client/`, change `--task nav` to `--task aerialmanip` and add:
 --placement-threshold 0.75
 ```
 
-The protocol is MANIP → grounding bbox → same-pose mesh depth → correction for pick / raw backprojection for place → cuRobo → evaluator grasp/release checks. See [protocol](client/docs/protocol.md) and [metrics](client/docs/metrics.md).
+### Batch evaluation
 
-## 5. Campaigns, metrics and deployment checks
-
-[Client instructions](client/README.md#multiple-episodes-without-restarting-each-trajectory) describe scene-grouped campaigns that reuse one simulator session per scene. Four manipulation stage SRs use the scheduled test-set size as denominator. Pick IRR is reported separately.
+Create a campaign manifest using `client/configs/campaign.example.json`, then run from `client/`:
 
 ```bash
-# From repository root:
-python scripts/check_release.py
-# From client/:
-python scripts/score.py --episode results/episode_001 --trajectory PATH/trajectory.json
-python scripts/summarize.py --episodes results/episode_001 results/episode_002 --total 47 --output results/summary.json
+python scripts/run_campaign.py --manifest configs/campaign.local.json \
+  --output results/campaign_001
 ```
 
-See [fresh-deployment results](docs/deployment_validation.md) for exactly what has been executed. Troubleshooting:
+Trajectories in the same scene share one simulator session. See [evaluation workflow](docs/evaluation.md) for split selection and manifest configuration.
 
-- **Execution socket unavailable:** verify Kit logs at `/tmp/benchmark_collect_isaacsim.log` in the selected container; the launcher explicitly configures port 8228. Avoid two Kit apps sharing that port.
-- **No RGB/depth:** verify matching DDS domain/profile, ROS bridge logs, and camera asset references. RGB is `/x500_camera/image/rgb/raw`; aligned depth and CameraInfo share its render-product timestamp.
-- **Missing asset:** check the path with `docker exec CONTAINER test -f CONTAINER_PATH`; a host path alone is insufficient.
-- **cuRobo import/API error:** use the v2 API and the independent environment described below, not a v1 `MotionGen` installation.
+### Metrics
 
-## Installation references
+From `client/`:
 
-[BEHAVIOR/OmniGibson installation](https://behavior.stanford.edu/getting_started/installation) documents simulator/GPU requirements and a setup workflow. [EmbodiedBench](https://github.com/EmbodiedBench/EmbodiedBench#%EF%B8%8F-installation) separates simulator environments and headless verification. CrossFly follows the same principle: specify dependencies, container mounts, assets, transport and an executable smoke test, rather than assume an already configured simulator.
+```bash
+python scripts/score.py --episode results/episode_001 \
+  --trajectory assets/evaluation/SCENE/TRAJECTORY/trajectory.json \
+  --placement-threshold 0.75
+python scripts/summarize.py --episodes results/episode_001 results/episode_002 \
+  --total 47 --output results/summary.json
+```
 
-See [third-party notices](THIRD_PARTY_NOTICES.md). Each component retains its upstream licenses.
+Replace the episode paths and `--total` with the evaluated run and scheduled split size. Stage SRs and full-task SR use the full split as their denominator. See [metric definitions](client/docs/metrics.md) for navigation, grasp, placement and IRR_pick.
+
+## Fine-tuning
+
+Follow [fine-tuning with starVLA](docs/finetuning.md) to train a baseline in the upstream framework and evaluate its checkpoint in CrossFly.
+
+## Troubleshooting
+
+- **Cannot connect to Isaac Sim:** check `/tmp/benchmark_collect_isaacsim.log` inside the container. The execution service uses port 8228.
+- **No camera images:** check the ROS bridge logs, DDS configuration and camera asset references.
+- **Missing assets:** check the path inside the container with `docker exec CONTAINER test -f PATH`.
+- **cuRobo import errors:** follow [cuRobo setup](docs/curobo_setup.md); the planner uses the v2 API.
+
+## Acknowledgements
+
+CrossFly uses [Isaac Sim](https://developer.nvidia.com/isaac/sim), [starVLA](https://github.com/starVLA/starVLA), [GroundingPI](https://github.com/groundingpi/GroundingPI), [cuRobo](https://github.com/NVlabs/curobo) and the [ROS bridge builder](https://github.com/TommyChangUMD/ros-jazzy-ros1-bridge-builder). See [third-party notices](THIRD_PARTY_NOTICES.md) for licenses.

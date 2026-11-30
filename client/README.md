@@ -1,14 +1,10 @@
 # CrossFly client
 
-This is the simulator/evaluator component of the single CrossFly repository. For complete client and server installation, start with the [root README](../README.md). Commands below run from `client/`.
-
-Evaluation runtime for CrossFly visual navigation and aerial manipulation using **SO100+X500 only**. Policies run in a separate process and connect through the documented observation/action protocol. QwenPI, QwenOFT and QwenFAST connect through separate starVLA policy servers.
-
-This repository contains the evaluator, simulator/controller runtime, scoring and public split identifiers. Task collection, annotation UI, dataset generation and model training are not part of this distribution.
+Simulator and evaluator for SO100+X500. Start with the [installation guide](../README.md#installation). Commands below run from `client/`.
 
 ## Installation
 
-Use Linux and Python 3.10+ (the reference host uses Python 3.11). Install NVIDIA Isaac Sim 5.1, Docker with NVIDIA GPU support, FFmpeg, ROS 1 Noetic and a ROS 2 Jazzy/ROS 1 image bridge separately. Run the Isaac Sim container with host networking and mount the entire CrossFly root at `CROSSFLY_CONTAINER_ROOT`; the host and container must share the episode request/result files. The Isaac Sim Code Editor execution service must listen on port 8228. The existing bridge launcher expects a bridge image supplied by the deployment; configure `BENCHMARK_ROS1_BRIDGE_IMAGE` and `BENCHMARK_FASTDDS_XML` accordingly.
+Use Linux and Python 3.10+ (the reference host uses Python 3.11). Install NVIDIA Isaac Sim 5.1, Docker with NVIDIA GPU support, FFmpeg, ROS 1 Noetic and a ROS 2 Jazzy/ROS 1 image bridge separately. Run the Isaac Sim container with host networking and mount the repository root at `/workspace/CrossFly` and set `CROSSFLY_CONTAINER_ROOT=/workspace/CrossFly/client`; the host and container must share the episode request/result files. The Isaac Sim Code Editor execution service must listen on port 8228. The existing bridge launcher expects a bridge image supplied by the deployment; configure `BENCHMARK_ROS1_BRIDGE_IMAGE` and `BENCHMARK_FASTDDS_XML` accordingly.
 
 ```bash
 python3.10 -m venv .venv
@@ -20,7 +16,7 @@ python -m unittest discover -s tests -v
 python scripts/check_release.py
 ```
 
-GPU model dependencies are installed in the `server/` component in its own Python environment. No private source checkout is required. `backend/ros1_env.sh` loads the public ROS installation; an optional message workspace can be selected with `CROSSFLY_ROS_WS_SETUP`.
+Install the model server separately using [server setup](../server/README.md). `backend/ros1_env.sh` loads the public ROS installation; an optional message workspace can be selected with `CROSSFLY_ROS_WS_SETUP`.
 
 ## Assets and test annotations
 
@@ -84,7 +80,7 @@ Four stage SRs and full task SR use the scheduled test-set size as denominator. 
 - `scripts/`: episode/campaign execution, scoring and validation.
 - `configs/`, `splits/`, `tests/`: portable configuration, split IDs and protocol tests.
 
-The compatibility namespace `benchmark_eval` and established environment keys are retained. No old repository Git history is included. See [validation scope](docs/validation.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+See [third-party notices](THIRD_PARTY_NOTICES.md) for licenses.
 
 ## cuRobo runtime for aerial manipulation
 
