@@ -66,30 +66,6 @@ python scripts/query_baseline.py --uri ws://127.0.0.1:8111 \
   --subtask "Fly to the table." --catch bottle --place table
 ```
 
-## Shared manipulation services
-
-To install GroundingPI, follow [grounding setup](../docs/grounding_setup.md).
-
-GroundingPI is installed separately from https://github.com/groundingpi/GroundingPI in its own environment (bundled Transformers 5.7.0). Set `GROUNDINGPI_ROOT`, start its native inference server on port 8136 and run:
-
-```bash
-CUDA_VISIBLE_DEVICES=0 python -m crossfly_policies.serve_groundingpi_native \
-  --model weights/vlm --host 127.0.0.1 --port 8136 \
-  --attn-implementation eager --max-new-tokens 256
-# In a second shell with the same GROUNDINGPI_ROOT:
-python -m crossfly_policies.serve_groundingpi_adapter
-```
-
-`--model` is relative to `GROUNDINGPI_ROOT`, as required by upstream. Install the weights at `$GROUNDINGPI_ROOT/weights/vlm` or choose another project-relative directory. The native server must run with the isolated GroundingPI Python; install this package there with `pip install --no-deps -e .` after installing upstream dependencies.
-
-The adapter exposes phase-aware bbox prediction on port 8137. Pick correction and direct place backprojection are shared manipulation services, independent of the navigation model:
-
-```bash
-python -m crossfly_policies.correction.serve \
-  --checkpoint weights/CORRECTION/checkpoint.pt --device cuda:0 --port 8138
-```
-
-Robot-specific cuRobo planning lives in CrossFly. Follow its README's cuRobo runtime section; the evaluator starts the ROS/mailbox bridge automatically.
 
 ## Optional fine-tuning
 
@@ -98,7 +74,7 @@ Follow [fine-tuning with upstream starVLA](../docs/finetuning.md) in a separate 
 ## Distribution contents
 
 - `src/starVLA/`: plain VL interfaces, baseline model architectures and inference action heads.
-- `src/crossfly_policies/`: baseline servers, request/RGB orchestration, grounding/correction adapters.
+- `src/crossfly_policies/`: navigation policy servers and request/RGB orchestration.
 - `configs/`: server deployment examples containing no training recipes.
 - `scripts/`: inference-config export and publication checks.
 

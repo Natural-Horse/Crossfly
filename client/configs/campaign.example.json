@@ -6,7 +6,7 @@
       "source_manifest": "source_manifest.example.json",
       "trajectory": "../assets/evaluation/YOUR_SCENE/YOUR_TRAJECTORY_ID/trajectory.json",
       "calibration": "so100_x500_calibration.json",
-      "task": "aerialmanip",
+      "task": "nav",
       "history_mode": "segment_history",
       "vla": "ws://127.0.0.1:8111"
     }

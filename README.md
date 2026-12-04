@@ -6,7 +6,7 @@
 
 CrossFly benchmarks long-horizon, interaction-oriented aerial mobility across indoor, outdoor, and indoor–outdoor environments. It contains 15K trajectories across more than 20 reconstructed scenes and introduces **Interaction Readiness Rate (IRR)** to evaluate whether navigation brings an agent to a state suitable for downstream interaction.
 
-This repository provides the simulation and evaluation code, CrossFly-Agent policy serving, and a downstream aerial manipulation evaluation pipeline.
+This repository provides navigation simulation, evaluation and CrossFly-Agent policy serving. The MANIP token marks a navigation stop; no downstream robot operation is executed.
 
 ## Installation
 
@@ -180,20 +180,6 @@ python scripts/launch_relative_episode.py \
 
 Results, action predictions and RGB recordings are saved to the output directory. See [evaluation workflow](docs/evaluation.md) for output files and scoring.
 
-### Aerial manipulation
-
-1. Start [GroundingPI and the correction server](docs/grounding_setup.md).
-2. Install [cuRobo](docs/curobo_setup.md) in the simulator container and set `X500_CUROBO_PYTHON` in `client/.env`.
-
-From `client/`, change `--task nav` to `--task aerialmanip` and add:
-
-```bash
---manipulation-approach calibrated_teleport \
---grounding http://127.0.0.1:8137/predict \
---correction http://127.0.0.1:8138/predict \
---placement-threshold 0.75
-```
-
 ### Batch evaluation
 
 Create a campaign manifest using `client/configs/campaign.example.json`, then run from `client/`:
@@ -211,13 +197,12 @@ From `client/`:
 
 ```bash
 python scripts/score.py --episode results/episode_001 \
-  --trajectory assets/evaluation/SCENE/TRAJECTORY/trajectory.json \
-  --placement-threshold 0.75
+  --trajectory assets/evaluation/SCENE/TRAJECTORY/trajectory.json
 python scripts/summarize.py --episodes results/episode_001 results/episode_002 \
   --total 47 --output results/summary.json
 ```
 
-Replace the episode paths and `--total` with the evaluated run and scheduled split size. Stage SRs and full-task SR use the full split as their denominator. See [metric definitions](client/docs/metrics.md) for navigation, grasp, placement and IRR_pick.
+Replace the episode paths and `--total` with the evaluated run and scheduled split size. Navigation SRs use the scheduled split size as their denominator. See [metric definitions](client/docs/metrics.md) for the two navigation stages and IRR_pick.
 
 ## Fine-tuning
 
@@ -228,7 +213,6 @@ Follow [fine-tuning with starVLA](docs/finetuning.md) to train a baseline in the
 - **Cannot connect to Isaac Sim:** check `/tmp/benchmark_collect_isaacsim.log` inside the container. The execution service uses port 8228.
 - **No camera images:** check the ROS bridge logs, DDS configuration and camera asset references.
 - **Missing assets:** check the path inside the container with `docker exec CONTAINER test -f PATH`.
-- **cuRobo import errors:** follow [cuRobo setup](docs/curobo_setup.md); the planner uses the v2 API.
 
 ## Citation
 
@@ -245,4 +229,4 @@ If you use CrossFly in your research, please cite:
 
 ## Acknowledgements
 
-CrossFly uses [Isaac Sim](https://developer.nvidia.com/isaac/sim), [starVLA](https://github.com/starVLA/starVLA), [GroundingPI](https://github.com/groundingpi/GroundingPI), [cuRobo](https://github.com/NVlabs/curobo) and the [ROS bridge builder](https://github.com/TommyChangUMD/ros-jazzy-ros1-bridge-builder). See [third-party notices](THIRD_PARTY_NOTICES.md) for licenses.
+CrossFly uses [Isaac Sim](https://developer.nvidia.com/isaac/sim), [starVLA](https://github.com/starVLA/starVLA) and the [ROS bridge builder](https://github.com/TommyChangUMD/ros-jazzy-ros1-bridge-builder). See [third-party notices](THIRD_PARTY_NOTICES.md) for licenses.

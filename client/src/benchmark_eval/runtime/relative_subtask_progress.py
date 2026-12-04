@@ -8,7 +8,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
-from benchmark_eval.client.relative_grounding_policy_client import load_calibration
+from benchmark_eval.client.navigation_policy_client import load_calibration
 from benchmark_eval.client.two_segment_input import split_two_segment_instruction
 
 

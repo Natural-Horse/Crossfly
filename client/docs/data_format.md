@@ -12,6 +12,6 @@ Each `trajectory.json` provides:
 
 Coordinate convention is the benchmark observation/body frame in the USD world, with the fixed transform to actual X500 base supplied in the calibration file. The policy action chunk contains 36 x 6 metric pose waypoints relative to the common observation origin, not incremental deltas between consecutive rows.
 
-`configs/source_manifest.example.json` describes one prepared scene and its host/container paths. Scene USD must retain task-object meshes and the environment mesh used for temporary depth exposure; RGB remains in its normal Gaussian-scene appearance. Evaluation bundles and runtime assets are distributed outside Git.
+`configs/source_manifest.example.json` describes one prepared scene and its host/container paths. Scene USD must retain task-object meshes and environment geometry; RGB remains in its normal Gaussian-scene appearance. Evaluation bundles and runtime assets are distributed outside Git.
 
 The small JSON fixtures in `tests/fixtures` are evaluation annotations used by contract tests, not a runnable full scene.

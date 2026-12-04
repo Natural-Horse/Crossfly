@@ -48,5 +48,5 @@ For multi-GPU training, use the upstream Accelerate/DeepSpeed configuration and 
 
 Return to the CrossFly inference environment. Export the model configuration using `server/scripts/export_inference_config.py`, then point the matching server YAML to the checkpoint, inference config, base VLM and normalization file, as shown in the [root README](../README.md#server).
 
-Run a real-image request with `server/scripts/query_baseline.py`, then a navigation episode. After checking action shape/frame convention and recorded output, run the frozen evaluation split with the [evaluation workflow](evaluation.md). Use the same grounding, correction, robot, planning and metric settings when comparing navigation models.
+Run a real-image request with `server/scripts/query_baseline.py`, then a navigation episode. After checking action shape/frame convention and recorded output, run the frozen evaluation split with the [evaluation workflow](evaluation.md). Use the same robot, camera calibration, history, inference budget and navigation metrics when comparing models.
 

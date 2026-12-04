@@ -1,42 +1,4 @@
 {
-  "scope": "plain starVLA baseline release; no private spatial-memory implementation",
-  "benchmark_tests": {
-    "run": 32,
-    "passed": 27,
-    "skipped_OpenUSD": 5,
-    "failed": 0
-  },
-  "baseline_framework_imports": [
-    "QwenPI",
-    "QwenOFT",
-    "QwenFast",
-    "vanilla QwenGR00T"
-  ],
-  "baseline_server_imports": [
-    "QwenOFT",
-    "QwenPI",
-    "QwenFAST"
-  ],
-  "small_CPU_action_head_forward": {
-    "QwenPI": [
-      1,
-      36,
-      6
-    ],
-    "QwenOFT": [
-      1,
-      36,
-      6
-    ]
-  },
-  "FAST_existing_tokenizer_roundtrip": [
-    1,
-    36,
-    6
-  ],
-  "wheel_build": "both passed",
-  "private_import_and_path_scan": "passed",
-  "missing_internal_imports": [],
-  "full_model_SR_or_fresh_IsaacSim_episode": "not run",
-  "git_history": "new initial commit, no superseded private method history"
+  "scope": "navigation only",
+  "full_policy_episode": "not run for this revision"
 }

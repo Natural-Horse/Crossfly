@@ -1,9 +1,7 @@
-# CrossFly baseline protocol
+# Navigation protocol
 
-The public examples use ordinary starVLA baselines: QwenOFT (`crossfly_qwenoft_router_v1`), QwenPI (`crossfly_qwenpi_router_v1`) and QwenFAST (`qwenfast_deal_router_v1`). A websocket connection starts with metadata, followed by msgpack-numpy requests/responses.
+The policy receives initial, t-minus-10 and current RGB observations, language instructions, semantic targets and the navigation stage. Baseline compatibility retains the historical `operation` and `x500_state` fields as stage labels. They do not trigger robot operations.
 
-`obs.rgb_frames` contains segment initial, t-10 (clamped to segment start), and current RGB, with identities `[init_frame, history_frame, current_frame]`. The step unit is an executed retained action waypoint. Task inputs contain natural-language instruction/subtask and semantic object/support names. Client-side subtask completion uses evaluator annotations and actual pose; this assistance is part of the evaluation protocol, not scene-state input to the model.
+The policy returns metric relative action horizons or a MANIP stop token. All retained points in one horizon share a captured observation origin. The navigation mailbox accepts only `capture_origin`, `navigate_body` and `mark_manipulation`. The last operation captures an evaluator-only native pose; its acknowledgement exposes no pose or target coordinates.
 
-The model returns an action/manipulation route and optional metric 36x6 horizon. Both `ego` and `ego_delta` names denote the recorded common-observation-origin pose contract here; `use_delta_action=false` prohibits interpreting rows as consecutive increments. The fixed robot calibration transforms these waypoints for teleport execution.
-
-Manipulation uses independent GroundingPI bbox prediction, temporary mesh exposure for same-pose depth, a shared surface-to-center pick correction service and cuRobo. Place uses raw depth backprojection. First-MANIP navigation snapshots precede every manipulation/base approach. GT and runtime scene state are evaluator-only.
+After the first stage's stop token, the client resets its RGB segment history and starts the second navigation stage. After the second stop token, navigation ends. Ground-truth trajectories, poses and scores never enter policy requests.

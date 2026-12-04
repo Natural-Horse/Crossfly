@@ -603,12 +603,6 @@ class EvaluationStack:
                     headless=headless,
                 )
                 self.stage_active = False
-        if runtime_config.get("robot_kind") == "x500_so100":
-            self._wait_for_manipulation_state(
-                model_state_host, float(stage.get("manipulation_ready_timeout_s", 300)),
-                not_before=attempt_started_at,
-                fixed_base_grasp=runtime_config.get('fixed_base_grasp', False),
-            )
         if save_follow_images:
             # Start only after physics readiness, so a failed cold-start retry
             # cannot create or contaminate the final recording directory.
@@ -621,37 +615,6 @@ class EvaluationStack:
             run_code_via_socket_stdin(container, port, recording_source, 10.0, dry_run=False)
         print(f"stage ready: {scene_host}")
 
-    @staticmethod
-    def _wait_for_manipulation_state(model_state_path: Path, timeout_s: float, *, not_before: float,
-                                     fixed_base_grasp: bool = False) -> None:
-        """Wait for the controller and its explicit two-stage TCP capability."""
-        def ready() -> bool:
-            try:
-                payload = json.loads(model_state_path.read_text(encoding="utf-8"))
-            except (FileNotFoundError, json.JSONDecodeError):
-                return False
-            telemetry = payload.get("control_telemetry", {})
-            timestamp = float(payload.get("timestamp", 0))
-            error = telemetry.get("physical_control_error")
-            if timestamp >= not_before and (error or telemetry.get("physical_control_valid") is False):
-                raise RuntimeError(f"X500 initialization failed: {error or 'physical control invalid'}")
-            operation = telemetry.get("evaluation_manipulation", {})
-            if fixed_base_grasp:
-                return (timestamp >= not_before and -.05 <= time.time()-timestamp <= 2.0
-                        and telemetry.get('robot_kind') == 'x500_so100'
-                        and telemetry.get('physical_control_valid') is True
-                        and operation.get('frame') == 'base_link' and operation.get('units') == 'm'
-                        and operation.get('execution_mode') == 'fixed_base'
-                        and operation.get('requires_preparation') is False
-                        and operation.get('phase') == 'idle' and operation.get('owner') == 'navigation')
-            return (timestamp >= not_before and -.05 <= time.time()-timestamp <= 2.0
-                    and telemetry.get("robot_kind") == "x500_so100"
-                    and (telemetry.get('execution_mode') == 'assisted'
-                         or telemetry.get("arm_collision_model_ready") is True)
-                    and operation.get("frame") == "world" and operation.get("units") == "m"
-                    and operation.get('requires_preparation') is True
-                    and operation.get('preparation_supported') is True)
-        wait_until(ready, timeout_s, "X500 controller and explicit TCP preparation capability")
 
     @staticmethod
     def _wait_for_physics_state(
@@ -1002,25 +965,6 @@ print("[benchmark_collect] stage runtime stopped")
         finally:
             print(f"stack timing {name}: {time.monotonic() - started:.2f}s")
 
-    def _start_x500_planner(self) -> None:
-        cfg = self.stack_cfg.get("x500_planner", {})
-        if not as_bool(cfg.get("enabled"), False):
-            return
-        command = [str(item) for item in cfg["command"]]
-        if self.dry_run:
-            self._print_command("x500_planner", command)
-            return
-        ready_file = Path(cfg["ready_file"])
-        ready_file.unlink(missing_ok=True)
-        process = self.processes.start("x500_planner", command, startup_wait_s=0.5)
-        def ready() -> bool:
-            self.processes.require_alive(process)
-            try:
-                payload = json.loads(ready_file.read_text(encoding="utf-8"))
-            except (FileNotFoundError, json.JSONDecodeError):
-                return False
-            return payload.get("status") == "ready" and payload.get("service_pid") == process.pid
-        wait_until(ready, float(cfg.get("ready_timeout_s", 60)), "owned X500 native planner service")
 
     def start(self) -> None:
         if not as_bool(self.stack_cfg.get("enabled"), True):
@@ -1031,8 +975,6 @@ print("[benchmark_collect] stage runtime stopped")
         self._timed_start("roscore", self._start_roscore)
         if str(self.stack_cfg.get("bridge", {}).get("scope", "collection")) == "collection":
             self._timed_start("bridge", self._start_bridge)
-        if as_bool(self.stack_cfg.get("x500_planner", {}).get("enabled"), False):
-            self._timed_start("x500_planner", self._start_x500_planner)
         if str(self.stack_cfg.get("ply", {}).get("scope", "trajectory")) == "collection":
             self._timed_start("ply", self._start_ply)
         if str(self.stack_cfg.get("rviz", {}).get("scope", "collection")) == "collection":

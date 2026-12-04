@@ -34,11 +34,11 @@ from pxr import Gf, Sdf, Usd, UsdGeom
 def activate_controller_library(directory: str) -> None:
     """Select one body implementation when the same Kit changes eval modes."""
     selected = str(Path(directory).resolve())
-    previous = sys.modules.get("x500_runtime_base")
+    previous = sys.modules.get("navigation_controller")
     previous_file = getattr(previous, "__file__", "")
     if previous_file and str(Path(previous_file).resolve().parent) != selected:
         for name in list(sys.modules):
-            if name in {"x500_runtime_base", "hover_stage_setup_template"} or name.startswith("x500_"):
+            if name in {"navigation_controller", "hover_stage_setup_template"} or name.startswith("x500_"):
                 del sys.modules[name]
     if selected in sys.path:
         sys.path.remove(selected)

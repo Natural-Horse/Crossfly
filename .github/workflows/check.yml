@@ -10,4 +10,6 @@ jobs:
           python-version: '3.11'
       - run: pip install -e ./client usd-core
       - run: python -m unittest discover -s client/tests -v
+      - run: python client/scripts/check_release.py
+      - run: python server/scripts/check_release.py
       - run: python scripts/check_release.py

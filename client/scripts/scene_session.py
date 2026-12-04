@@ -134,8 +134,8 @@ def daemon(root):
         needle = '        runtime_result = runtime["install"](runtime_config)'
         if source.count(needle) != 1:
             raise RuntimeError('Stage installer contract changed')
-        replacement = '''        from x500_runtime_base import install_hover_controller as _unused
-        import x500_runtime_base as _hover
+        replacement = '''        from navigation_controller import install_hover_controller as _unused
+        import navigation_controller as _hover
         _original_install = _hover.install_hover_controller
         _captured = {}
         def _capture_install(path, asset=None, config=None):
@@ -146,7 +146,7 @@ def daemon(root):
             runtime_result = runtime["install"](runtime_config)
         finally:
             _hover.install_hover_controller = _original_install
-        builtins._aerial_scene_session = dict(config=runtime_config, result=runtime_result,
+        builtins._navigation_scene_session = dict(config=runtime_config, result=runtime_result,
             root_identifier=omni.usd.get_context().get_stage().GetRootLayer().identifier, **_captured)'''
         # The runtime activates the controller library inside install, so do
         # that before wrapping its exported installer as well.
@@ -176,7 +176,6 @@ def daemon(root):
         started = time.time()
         model_state = Path(os.environ['VISUALFM_MODEL_STATE_FILE'])
         stack._wait_for_physics_state(model_state, 60, not_before=started)
-        stack._wait_for_manipulation_state(model_state, 60, not_before=started, fixed_base_grasp=True)
         pos = [float(x) for x in os.environ['BENCHMARK_EVAL_INITIAL_POSE'].split(',')]
         code = ('import runpy,json\nprint(json.dumps(runpy.run_path('+repr(helper)+
             ')["verify_initial"]('+repr(pos[:3])+','+repr(pos[3]+math.pi)+')))')
@@ -217,26 +216,13 @@ def daemon(root):
     try:
         stack.start()
         before = ready(output, False, publish=False)
-        runtime = json.loads(rpc(port, 'import builtins,json\nprint(json.dumps(builtins._aerial_scene_session["config"]))').strip().splitlines()[-1])
-        rpc(port, 'import builtins\n_c=builtins._CrossFly_VISUALFM_HOVER\n_c._contact_executor.error="reset_validation_injected_previous_failure"\n_c._eval_manipulation_owner="failed"')
-        # Exercise the actual physics callback error path, rather than resetting
-        # before the injected executor error has reached a physics tick.
-        failure_deadline = time.monotonic()+10
-        while True:
-            failure = json.loads(rpc(port, 'import builtins,json,omni.timeline\nprint(json.dumps(dict(error=builtins._CrossFly_VISUALFM_HOVER._physical_control_error, playing=omni.timeline.get_timeline_interface().is_playing())))').strip().splitlines()[-1])
-            if failure['error'] == 'reset_validation_injected_previous_failure':
-                if not failure['playing']:
-                    raise RuntimeError('Teleport failure callback paused the shared physics timeline')
-                break
-            if time.monotonic() > failure_deadline:
-                raise TimeoutError('Injected failure did not reach a real physics callback')
-            time.sleep(.1)
+        runtime = json.loads(rpc(port, 'import builtins,json\nprint(json.dumps(builtins._navigation_scene_session["config"]))').strip().splitlines()[-1])
         warm_reset(runtime, output)
         after = ready(output, True, publish=False)
         if before['kit_pid'] != after['kit_pid'] or before['root_identifier'] != after['root_identifier']:
             raise RuntimeError('Warm reset replaced the Kit or composed scene')
         save(root/'warm_reset_validation.json', dict(before=before, after=after, passed=True,
-            tested_before_any_policy_inference=True, previous_failed_executor_reset_tested=True, actual_physics_failure_callback_exercised=True, failure_callback=failure))
+            tested_before_any_policy_inference=True, navigation_reset_tested=True))
         ready(output, False)
         while not stopped and not (root/'stop.json').exists():
             request = root/'request.json'
@@ -246,13 +232,10 @@ def daemon(root):
                 output = Path(packet['output'])
                 state['status'] = 'resetting'
                 save(root/'session.json', state)
-                for managed in list(stack.processes.processes):
-                    if managed.name == 'x500_planner':
-                        stack.processes.stop(managed)
                 os.environ.update({k:v for k,v in packet['environment'].items() if k != 'PYTHONPATH'})
                 next_cfg = build_stack_config()
                 runtime = next_cfg['loop']['stack']['stage']['runtime_config']
-                old = json.loads(rpc(port, 'import builtins,json\nprint(json.dumps(builtins._aerial_scene_session["config"]))').strip().splitlines()[-1])
+                old = json.loads(rpc(port, 'import builtins,json\nprint(json.dumps(builtins._navigation_scene_session["config"]))').strip().splitlines()[-1])
                 old.update(runtime)
                 def mapped(value):
                     return str(Path(container_root)/Path(value).relative_to(env['BENCHMARK_PROJECT_ROOT']))
@@ -263,8 +246,6 @@ def daemon(root):
                     old[key] = mapped(os.environ[var])
                 old['initial_pose'] = os.environ['BENCHMARK_EVAL_INITIAL_POSE']
                 warm_reset(old, output)
-                stack.stack_cfg['x500_planner'] = next_cfg['loop']['stack']['x500_planner']
-                stack._start_x500_planner()
                 ready(output, True)
             for managed in stack.processes.processes:
                 stack.processes.require_alive(managed)

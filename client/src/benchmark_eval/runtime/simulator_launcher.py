@@ -213,20 +213,7 @@ def main() -> int:
                 stack.processes.require_alive(process)
     finally:
         ready_file.unlink(missing_ok=True)
-        try:
-            stage = config['loop']['stack']['stage']
-            environment = config['loop']['env']
-            if (not dry_run and stage['enabled']
-                    and _env_bool('BENCHMARK_EVAL_RECORD_VIDEO', False)
-                    and environment.get('BENCHMARK_EVAL_MANIPULATION_MODE', 'none') != 'none'):
-                from benchmark_eval.runtime.runner import finish_trajectory_video
-                runtime = Path(environment['VISUALFM_MODEL_STATE_FILE']).parent
-                request = Path(environment['BENCHMARK_EVAL_MANIPULATION_REQUEST_FILE'])
-                # The normal caller already finalized before signalling this
-                # owned stack. Startup failures reach this path directly.
-                exit_code = finish_trajectory_video(config, request.parent.parent, exit_code)
-        finally:
-            stack.stop()
+        stack.stop()
     return exit_code
 
 

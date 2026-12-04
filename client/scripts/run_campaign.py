@@ -11,8 +11,8 @@ resolve=lambda v:str((base/v).resolve()) if not Path(v).is_absolute() else v
 commands=[]
 for r in sorted(records,key=lambda r:(r['scene'],r['trajectory_id'])):
  output=a.output.resolve()/r['scene']/r['trajectory_id']/'attempt_01'
- cmd=[sys.executable,str(root/'scripts/launch_relative_episode.py'),'--source-manifest',resolve(r['source_manifest']),'--trajectory',resolve(r['trajectory']),'--calibration',resolve(r.get('calibration',str(root/'configs/so100_x500_calibration.json'))),'--task',r.get('task','aerialmanip'),'--history-mode',r.get('history_mode','segment_history'),'--manipulation-approach','calibrated_teleport','--output',str(output)]
- for key in ['vla','grounding','correction','place-target','pick-class','max-steps']:
+ cmd=[sys.executable,str(root/'scripts/launch_relative_episode.py'),'--source-manifest',resolve(r['source_manifest']),'--trajectory',resolve(r['trajectory']),'--calibration',resolve(r.get('calibration',str(root/'configs/so100_x500_calibration.json'))),'--task','nav','--history-mode',r.get('history_mode','segment_history'),'--output',str(output)]
+ for key in ['vla','place-target','pick-class','max-steps']:
   if key in r:cmd+=['--'+key,str(r[key])]
  commands.append((r,output,cmd))
 if a.dry_run:

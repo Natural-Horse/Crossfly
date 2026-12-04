@@ -114,8 +114,6 @@ class RelativeNavigation:
                         raise ValueError('Invalid navigation request identity/schema')
                     if self.active is not None:
                         raise RuntimeError('Previous navigation operation is still running')
-                    if controller._eval_manipulation_owner != 'navigation':
-                        raise RuntimeError('Navigation does not own the robot')
                     if request['operation'] == 'mark_manipulation':
                         self.mark_manipulation(request, position, rotation, read_started, read_finished)
                         return

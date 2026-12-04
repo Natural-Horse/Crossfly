@@ -15,8 +15,6 @@
     "BENCHMARK_STAGE_READY_TIMEOUT_S": "600",
     "BENCHMARK_STAGE_PHYSICS_READY_TIMEOUT_S": "600",
     "BENCHMARK_STAGE_PHYSICS_READY_RETRIES": "0",
-    "BENCHMARK_EVAL_MANIPULATION_MODE": "manip",
-    "BENCHMARK_EVAL_MANIPULATION_EXECUTION_MODE": "assisted",
     "BENCHMARK_EVAL_SCENE_OBJECT_ROOTS": "[\"/World/gauss\"]",
     "BENCHMARK_EVAL_RECORD_VIDEO": "0",
     "BENCHMARK_EVAL_USE_EGO": "0",
@@ -32,8 +30,6 @@
     "VISUALFM_MODEL_STATE_FILE": "${CROSSFLY_ROOT}/results/template/runtime/model_state.json",
     "VISUALFM_GOAL_EVENT_FILE": "${CROSSFLY_ROOT}/results/template/runtime/goal_event.json",
     "VISUALFM_SCENE_OBJECT_COMMAND_FILE": "${CROSSFLY_ROOT}/results/template/runtime/scene_object_command.json",
-    "VISUALFM_SCENE_OBJECT_COMMAND_STATE_FILE": "${CROSSFLY_ROOT}/results/template/runtime/scene_object_command_state.json",
-    "BENCHMARK_EVAL_MANIPULATION_REQUEST_FILE": "${CROSSFLY_ROOT}/results/template/runtime/manipulation_request.json",
-    "BENCHMARK_EVAL_MANIPULATION_RESPONSE_FILE": "${CROSSFLY_ROOT}/results/template/runtime/manipulation_response.json"
+    "VISUALFM_SCENE_OBJECT_COMMAND_STATE_FILE": "${CROSSFLY_ROOT}/results/template/runtime/scene_object_command_state.json"
   }
 }
