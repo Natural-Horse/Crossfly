@@ -114,6 +114,10 @@ def main():
     initial_base_position = (np.asarray(initial['position'], dtype=float)
                              - base_rotation @ calibration[:3, 3]).tolist()
     scene_name = Path(environment['BENCHMARK_PLY_PATH']).parent.name
+    from benchmark_common.scene_catalog import resolve_scene_gauss_rotate
+    rotation = resolve_scene_gauss_rotate(scene_name, environment.get('SCENE_GAUSS_ROTATE'))
+    if rotation is not None:
+        environment['SCENE_GAUSS_ROTATE'] = rotation
     if source.get('scene') and trajectory.get('scene') and source['scene'] != trajectory['scene']:
         raise ValueError('Trajectory scene differs from source manifest')
     output = args.output.resolve()

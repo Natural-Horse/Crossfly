@@ -11,6 +11,8 @@ venv/
 /cache/
 /deps/
 /weights/
+/crossfly_scenes.tar.gz
+/crossfly_scenes.tar.gz.sha256
 /results/
 *.pt
 *.pth
@@ -21,3 +23,4 @@ venv/
 /client/assets/**
 !/client/assets/**/
 !/client/assets/**/*.md
+/client/assets/SCENES_README.md

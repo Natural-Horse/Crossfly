@@ -79,7 +79,19 @@ docker start "$CROSSFLY_ISAACSIM_CONTAINER"
 
 #### 5. Configure assets
 
-Place the scene, robot and evaluation assets in `client/assets/`. Asset download links will be added separately.
+Download the two released scenes, `yingzhouyuan_delete_float` and `yinluyuan_delete_float`, from [CrossFly scenes on ModelScope](https://modelscope.cn/datasets/NaturalHorse/Crossfly_scenes). Run from the repository root:
+
+```bash
+curl -fL --retry 3 -o crossfly_scenes.tar.gz \
+  https://modelscope.cn/datasets/NaturalHorse/Crossfly_scenes/resolve/master/crossfly_scenes.tar.gz
+curl -fL --retry 3 -o crossfly_scenes.tar.gz.sha256 \
+  https://modelscope.cn/datasets/NaturalHorse/Crossfly_scenes/resolve/master/crossfly_scenes.tar.gz.sha256
+sha256sum -c crossfly_scenes.tar.gz.sha256
+mkdir -p client/assets
+tar -xzf crossfly_scenes.tar.gz -C client/assets
+```
+
+The archive extracts to `client/assets/scenes/`. Robot, sensor/material and evaluation trajectory assets are supplied separately; place them in `client/assets/` as shown below.
 
 ```text
 client/assets/
@@ -100,14 +112,19 @@ cp client/.env.example client/.env
 export CROSSFLY_ROOT=/absolute/path/to/CrossFly/client
 export CROSSFLY_CONTAINER_ROOT=/workspace/CrossFly/client
 export CROSSFLY_ISAACSIM_CONTAINER=isaac-sim-crossfly
-export CROSSFLY_SCENE_USD=${CROSSFLY_ROOT}/assets/scenes/SCENE/prepared_scene.usda
-export CROSSFLY_SCENE_PLY=${CROSSFLY_ROOT}/assets/scenes/SCENE/3dgs.ply
+export SCENE=yingzhouyuan_delete_float  # or yinluyuan_delete_float
+export CROSSFLY_SCENE_USD=${CROSSFLY_ROOT}/assets/scenes/${SCENE}/prepared_scene.usda
+export CROSSFLY_SCENE_PLY=${CROSSFLY_ROOT}/assets/scenes/${SCENE}/3dgs.ply
 export CROSSFLY_CAMERA_USD=/workspace/CrossFly/client/assets/sensors/Intel/RealSense/rsd455.usd
 export BENCHMARK_FASTDDS_XML=${CROSSFLY_ROOT}/../deploy/fastdds.xml
 export BENCHMARK_ROS1_BRIDGE_IMAGE=crossfly-ros-bridge:jazzy-noetic
 ```
 
 Keep referenced textures and materials with their USD files. In particular, `rsd455.usd` requires `client/assets/Materials/`. Scene references must resolve inside the container, and results must be saved under `CROSSFLY_ROOT`.
+
+The released scenes contain the environment and task objects; the evaluator adds the X500 robot. Keep each complete scene directory together. The client selects the scene's canonical Gaussian rotation automatically, including the 180° rotation for `yinluyuan_delete_float`; leave `SCENE_GAUSS_ROTATE` unset unless supplying the same canonical value. Use evaluation trajectories matching the selected scene.
+
+The larger `yinluyuan_delete_float` scene uses substantial system RAM. On a 32 GiB host, close other Isaac Sim sessions before loading it; concurrent simulator instances exhausted system RAM during our loading check.
 
 ### Server
 
