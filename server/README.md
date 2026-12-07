@@ -4,7 +4,7 @@ starVLA policy servers for QwenPI, QwenOFT, QwenFAST and QwenGR00T. Start with t
 
 ## Install
 
-Use Python 3.11 and an appropriate CUDA build of PyTorch:
+Create `.venv-server` on the inference machine following the root README, then activate it before entering `server/`. No client package, ROS or simulator installation is required on this machine. Use Python 3.11 and an appropriate CUDA build of PyTorch:
 
 ```bash
 python -m pip install -e .
@@ -25,11 +25,15 @@ Export its runtime config before starting:
 python scripts/export_inference_config.py --source /path/to/weights/config.yaml --output configs/oft.model.local.yaml
 ```
 
-Edit `configs/qwenoft.server.example.yaml` to point to a baseline checkpoint, its inference config, base VLM and normalization file:
+Copy the server example to a local configuration, then edit its checkpoint, inference config, base VLM and normalization paths:
 
 ```bash
+cp configs/qwenoft.server.example.yaml configs/oft.server.local.yaml
+# Edit configs/oft.server.local.yaml before running the next command.
+python -m crossfly_policies.serve_crossfly_qwenoft \
+  --server_yaml configs/oft.server.local.yaml --preflight
 CUDA_VISIBLE_DEVICES=0 python -m crossfly_policies.serve_crossfly_qwenoft \
-  --server_yaml configs/qwenoft.server.example.yaml --port 8111
+  --server_yaml configs/oft.server.local.yaml --host 0.0.0.0 --port 8111
 ```
 
 Use `--preflight` to validate paths, image contract and action shape before loading weights.

@@ -1,7 +1,7 @@
 # Deployment configuration; match these paths to the same baseline checkpoint.
-model_config: /path/to/weights/QWENOFT/config.yaml
-checkpoint: /path/to/weights/QWENOFT/pytorch_model.pt
-norm_stats: /path/to/weights/QWENOFT/norm_stats_ego_segment.json
+model_config: /path/to/CrossFly/server/configs/oft.model.local.yaml
+checkpoint: /path/to/weights/qwen25_oft_easy20x20_padding_step3000/checkpoints/steps_3000_pytorch_model.pt
+norm_stats: /path/to/weights/qwen25_oft_easy20x20_padding_step3000/norm_stats_ego_subtask.json
 base_vlm: /path/to/Qwen2.5-VL-3B-Instruct
 attn_implementation: sdpa
 inference:

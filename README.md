@@ -4,13 +4,27 @@
 
 [Paper](https://arxiv.org/abs/2610.18381) | [PDF](https://arxiv.org/pdf/2610.18381)
 
-CrossFly benchmarks long-horizon, interaction-oriented aerial mobility across indoor, outdoor, and indoor–outdoor environments. It contains 15K trajectories across more than 20 reconstructed scenes and introduces **Interaction Readiness Rate (IRR)** to evaluate whether navigation brings an agent to a state suitable for downstream interaction.
+CrossFly benchmarks long-horizon, interaction-oriented aerial mobility across indoor, outdoor, and indoor–outdoor environments. It contains 15K trajectories across more than 20 reconstructed scenes and introduces **Interaction Readiness Rate (IRR)** to evaluate whether an agent reaches a state suitable for downstream interaction.
 
-This repository provides navigation simulation, evaluation and CrossFly-Agent policy serving. The MANIP token marks a navigation stop; no downstream robot operation is executed.
+This repository provides simulation, evaluation and CrossFly-Agent policy serving. The MANIP token marks stage completion; no downstream robot operation is executed.
 
 ## Installation
 
-Run the following commands from the repository root. Configure the simulator on the client machine and the model server on the inference machine.
+Clone this repository on both machines and run commands from its root unless stated otherwise:
+
+```bash
+git clone https://github.com/Natural-Horse/Crossfly.git CrossFly
+cd CrossFly
+```
+
+Client and server use separate Python environments and may run on different machines:
+
+| Machine | Install and run | Required files |
+| --- | --- | --- |
+| Client | Isaac Sim, ROS, bridge and benchmark evaluator | Scene, robot, RGB camera and evaluation trajectories |
+| Server | Policy model and WebSocket server | Checkpoint, inference config, normalization statistics and base VLM |
+
+Install only `./client` on the client and only `./server` on the server. The server does not need Isaac Sim or ROS. Communication uses a WebSocket connection; the machines do not need a shared filesystem.
 
 ### Client
 
@@ -40,10 +54,12 @@ sudo apt-get install -y ros-noetic-ros-base ros-noetic-sensor-msgs \
 source /opt/ros/noetic/setup.bash
 ```
 
-Create the client environment with Python 3.10:
+Install [uv](https://docs.astral.sh/uv/) if it is not already available, then create the client environment. uv downloads Python 3.10, which is not included in a standard Ubuntu 20.04 installation:
 
 ```bash
-python3.10 -m venv .venv-client
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+uv venv --python 3.10 --seed .venv-client
 source .venv-client/bin/activate
 python -m pip install -e ./client usd-core
 source client/backend/ros1_env.sh
@@ -91,11 +107,11 @@ mkdir -p client/assets
 tar -xzf crossfly_scenes.tar.gz -C client/assets
 ```
 
-The archive extracts to `client/assets/scenes/`. Robot, sensor/material and evaluation trajectory assets are supplied separately; place them in `client/assets/` as shown below.
+The archive extracts to `client/assets/scenes/`. It does not include the robot, RGB camera/materials or evaluation trajectories. **Download links for those three asset groups are not yet provided in this repository; obtain them before running an episode.** Place them in `client/assets/` as shown below.
 
 ```text
 client/assets/
-  x500_so100/{usd,urdf,...}
+  x500_so100/usd/                  # robot USD, configuration layers and meshes
   sensors/Intel/RealSense/rsd455.usd  # plus its referenced files
   Materials/                       # sensor USD/MDL material dependencies
   scenes/SCENE/{prepared_scene.usda,3dgs.ply,...}
@@ -104,20 +120,26 @@ client/assets/
 
 See [asset layout](client/assets/README.md) and [trajectory format](client/docs/data_format.md) for details.
 
-Copy `client/.env.example` to `client/.env`. Set host paths to the **client subdirectory** and container paths to `/workspace/CrossFly/client`:
+Copy the environment template and edit `CROSSFLY_SCENE` and `CROSSFLY_VLA_URL` in `client/.env`:
 
 ```bash
 cp client/.env.example client/.env
-# Set the following paths in client/.env.
-export CROSSFLY_ROOT=/absolute/path/to/CrossFly/client
-export CROSSFLY_CONTAINER_ROOT=/workspace/CrossFly/client
-export CROSSFLY_ISAACSIM_CONTAINER=isaac-sim-crossfly
-export SCENE=yingzhouyuan_delete_float  # or yinluyuan_delete_float
-export CROSSFLY_SCENE_USD=${CROSSFLY_ROOT}/assets/scenes/${SCENE}/prepared_scene.usda
-export CROSSFLY_SCENE_PLY=${CROSSFLY_ROOT}/assets/scenes/${SCENE}/3dgs.ply
-export CROSSFLY_CAMERA_USD=/workspace/CrossFly/client/assets/sensors/Intel/RealSense/rsd455.usd
-export BENCHMARK_FASTDDS_XML=${CROSSFLY_ROOT}/../deploy/fastdds.xml
-export BENCHMARK_ROS1_BRIDGE_IMAGE=crossfly-ros-bridge:jazzy-noetic
+# Choose yingzhouyuan_delete_float or yinluyuan_delete_float.
+# For a direct connection, set CROSSFLY_VLA_URL=ws://SERVER_IP:8111.
+source client/.env
+```
+
+`CROSSFLY_ROOT` is resolved automatically to the client directory. Container paths use `/workspace/CrossFly/client`. The defaults match `deploy/create_isaac_container.sh`; update the container name if you chose another one.
+
+Check that the host files and their container paths exist:
+
+```bash
+test -f "$CROSSFLY_SCENE_USD"
+test -f "$CROSSFLY_SCENE_PLY"
+test -f "$CROSSFLY_ROOT/assets/x500_so100/usd/official_x500_so100_aerial_manipulator.usd"
+docker exec "$CROSSFLY_ISAACSIM_CONTAINER" test -f "$CROSSFLY_CAMERA_USD"
+docker exec "$CROSSFLY_ISAACSIM_CONTAINER" test -f \
+  "$CROSSFLY_CONTAINER_ROOT/assets/scenes/$CROSSFLY_SCENE/prepared_scene.usda"
 ```
 
 Keep referenced textures and materials with their USD files. In particular, `rsd455.usd` requires `client/assets/Materials/`. Scene references must resolve inside the container, and results must be saved under `CROSSFLY_ROOT`.
@@ -128,10 +150,12 @@ The larger `yinluyuan_delete_float` scene uses substantial system RAM. On a 32 G
 
 ### Server
 
-On the inference machine, create a Python 3.11 environment:
+On the inference machine, install uv and create a separate Python 3.11 environment:
 
 ```bash
-python3.11 -m venv .venv-server
+curl -LsSf https://astral.sh/uv/install.sh | sh
+export PATH="$HOME/.local/bin:$PATH"
+uv venv --python 3.11 --seed .venv-server
 source .venv-server/bin/activate
 python -m pip install -e ./server
 python -m pip check
@@ -145,14 +169,16 @@ The QwenOFT example below uses `qwen25_oft_easy20x20_padding_step3000/checkpoint
 python server/scripts/export_inference_config.py \
   --source /path/to/weights/config.yaml --output server/configs/oft.model.local.yaml
 cp server/configs/qwenoft.server.example.yaml server/configs/oft.server.local.yaml
-# Edit model_config, checkpoint, norm_stats and base_vlm in oft.server.local.yaml.
+# Set absolute model_config, checkpoint, norm_stats and base_vlm paths in oft.server.local.yaml.
+python -m crossfly_policies.serve_crossfly_qwenoft \
+  --server_yaml server/configs/oft.server.local.yaml --preflight
 CUDA_VISIBLE_DEVICES=0 python -m crossfly_policies.serve_crossfly_qwenoft \
   --server_yaml server/configs/oft.server.local.yaml --host 0.0.0.0 --port 8111
 ```
 
 This QwenOFT example requires `route_subtask` and `direct_l1`. See [server setup](server/README.md) for QwenPI, QwenFAST and QwenGR00T.
 
-The client connects to `ws://SERVER_IP:8111`. Alternatively, keep the server bound to localhost and use SSH forwarding from the client:
+Set `CROSSFLY_VLA_URL=ws://SERVER_IP:8111` in the client's `.env` for a direct connection. Alternatively, start the server with `--host 127.0.0.1`, keep the client's URL at `ws://127.0.0.1:8111`, and run SSH forwarding in a separate client terminal:
 
 ```bash
 ssh -N -L 8111:127.0.0.1:8111 USER@SERVER
@@ -160,7 +186,7 @@ ssh -N -L 8111:127.0.0.1:8111 USER@SERVER
 
 ## Evaluation
 
-### Navigation
+### Run an episode
 
 On the client, with the model server ready:
 
@@ -169,16 +195,19 @@ source .venv-client/bin/activate
 source client/.env
 source client/backend/ros1_env.sh
 cd client
+export TRAJECTORY="assets/evaluation/$CROSSFLY_SCENE/TRAJECTORY_ID/trajectory.json"
+# Set TRAJECTORY to a real annotation file matching CROSSFLY_SCENE.
+test -f "$TRAJECTORY"
 python scripts/launch_relative_episode.py \
   --source-manifest configs/source_manifest.example.json \
-  --trajectory assets/evaluation/SCENE/TRAJECTORY/trajectory.json \
+  --trajectory "$TRAJECTORY" \
   --calibration configs/so100_x500_calibration.json \
   --task nav --history-mode segment_history \
-  --vla ws://127.0.0.1:8111 --max-steps 20 \
-  --output "$CROSSFLY_ROOT/results/nav_001"
+  --vla "$CROSSFLY_VLA_URL" --max-steps 100 \
+  --output "$CROSSFLY_ROOT/results/episode_001"
 ```
 
-Results, action predictions and RGB recordings are saved to the output directory. See [evaluation workflow](docs/evaluation.md) for output files and scoring.
+Results, action predictions and RGB recordings are saved to the output directory. The model's MANIP token records the stage-end pose and advances to the next stage. See [evaluation workflow](docs/evaluation.md) for output files and scoring.
 
 ### Batch evaluation
 
@@ -196,13 +225,12 @@ Trajectories in the same scene share one simulator session. See [evaluation work
 From `client/`:
 
 ```bash
-python scripts/score.py --episode results/episode_001 \
-  --trajectory assets/evaluation/SCENE/TRAJECTORY/trajectory.json
+python scripts/score.py --episode results/episode_001 --trajectory "$TRAJECTORY"
 python scripts/summarize.py --episodes results/episode_001 results/episode_002 \
   --total 47 --output results/summary.json
 ```
 
-Replace the episode paths and `--total` with the evaluated run and scheduled split size. Navigation SRs use the scheduled split size as their denominator. See [metric definitions](client/docs/metrics.md) for the two navigation stages and IRR_pick.
+Replace the episode paths and `--total` with the evaluated run and scheduled split size. Stage SRs use the scheduled split size as their denominator. See [metric definitions](client/docs/metrics.md) for the two stages and IRR_pick.
 
 ## Fine-tuning
 
